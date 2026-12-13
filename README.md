@@ -1,4 +1,4 @@
-﻿# Blood Donation Management Application
+# Blood Donation Management Application
 
 ## Quick start (run from GitHub)
 
@@ -19,7 +19,7 @@ Known limitations: one shared inventory for all blood banks, no health screening
 
 A comprehensive web application for managing blood donations, donors, blood inventory, and blood requests built with ASP.NET Core 8.0.
 
-## ðŸ“‹ Project Overview
+## 📋 Project Overview
 
 This is a full-stack blood donation management system that includes:
 
@@ -36,7 +36,7 @@ This is a full-stack blood donation management system that includes:
 - **User Notifications**: Real-time notifications via SignalR
 - **Audit Logging**: Complete audit trails for all operations
 
-## ðŸ—ï¸ Architecture
+## 🏗️ Architecture
 
 ### Technology Stack
 
@@ -64,27 +64,27 @@ This is a full-stack blood donation management system that includes:
 
 ```
 BloodDonationApp/
-â”œâ”€â”€ Controllers/              # MVC Controllers & API endpoints
-â”‚   â”œâ”€â”€ Api/                 # RESTful API controllers
-â”‚   â”‚   â””â”€â”€ V1/, V2/         # API versioning
-â”‚   â””â”€â”€ [Controller]         # MVC controllers
-â”œâ”€â”€ Core/
-â”‚   â”œâ”€â”€ Entities/            # Entity models
-â”‚   â””â”€â”€ Interfaces/          # Repository interfaces
-â”œâ”€â”€ Data/                    # Database context & initialization
-â”œâ”€â”€ Application/
-â”‚   â”œâ”€â”€ DTOs/               # Data Transfer Objects
-â”‚   â”œâ”€â”€ Services/           # Business logic
-â”‚   â””â”€â”€ Mappings/           # AutoMapper profiles
-â”œâ”€â”€ Infrastructure/
-â”‚   â””â”€â”€ Repositories/       # Data access layer
-â”œâ”€â”€ Views/                  # Razor views
-â”œâ”€â”€ wwwroot/               # Static files (CSS, JS)
-â”œâ”€â”€ Migrations/            # EF Core migrations
-â””â”€â”€ Services/              # Supporting services
+├── Controllers/              # MVC Controllers & API endpoints
+│   ├── Api/                 # RESTful API controllers
+│   │   └── V1/, V2/         # API versioning
+│   └── [Controller]         # MVC controllers
+├── Core/
+│   ├── Entities/            # Entity models
+│   └── Interfaces/          # Repository interfaces
+├── Data/                    # Database context & initialization
+├── Application/
+│   ├── DTOs/               # Data Transfer Objects
+│   ├── Services/           # Business logic
+│   └── Mappings/           # AutoMapper profiles
+├── Infrastructure/
+│   └── Repositories/       # Data access layer
+├── Views/                  # Razor views
+├── wwwroot/               # Static files (CSS, JS)
+├── Migrations/            # EF Core migrations
+└── Services/              # Supporting services
 ```
 
-## ðŸš€ Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 
@@ -120,7 +120,7 @@ BloodDonationApp/
    - Open browser: `http://localhost:5000` (or configured port)
    - API Documentation: `http://localhost:5000/swagger`
 
-## ðŸ“Š Key Features
+## 📊 Key Features
 
 ### For Donors
 - User registration and profile management
@@ -150,7 +150,7 @@ BloodDonationApp/
 - API key support
 - Comprehensive documentation via Swagger
 
-## ðŸ” Authentication & Security
+## 🔐 Authentication & Security
 
 - JWT Token-based authentication
 - API Key validation via middleware
@@ -159,7 +159,7 @@ BloodDonationApp/
 - Audit logging for sensitive operations
 - Exception handling middleware
 
-## ðŸ“± API Endpoints
+## 📱 API Endpoints
 
 ### Base URL: `/api`
 
@@ -185,7 +185,7 @@ BloodDonationApp/
 - `POST /appointments` - Book appointment
 - `PUT /appointments/{id}/status` - Update status
 
-## ðŸ“ˆ Database Schema
+## 📈 Database Schema
 
 Key tables:
 - **Donors** - Donor information
@@ -199,14 +199,14 @@ Key tables:
 - **AuditLogs** - Activity logs
 - **Feedback** - User feedback
 
-## ðŸ§ª Testing
+## 🧪 Testing
 
 Run unit tests (when available):
 ```bash
 dotnet test
 ```
 
-## ðŸ“ Configuration
+## 📝 Configuration
 
 ### appsettings.json
 ```json
@@ -227,7 +227,7 @@ dotnet test
 - `ConnectionString` - Database connection string
 - `JwtSecret` - JWT signing secret
 
-## ðŸ³ Docker Support
+## 🐳 Docker Support
 
 Build Docker image:
 ```bash
@@ -235,7 +235,7 @@ docker build -t blood-donation-app .
 docker run -p 5000:80 blood-donation-app
 ```
 
-## ðŸ“ License
+## 📝 License
 
 This project is licensed under the MIT License - see LICENSE file for details.
 
@@ -245,7 +245,7 @@ Nikita Bansod
 
 
 
-## ðŸ¤ Contributing
+## 🤝 Contributing
 
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
@@ -253,7 +253,7 @@ Nikita Bansod
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
-## ðŸ“§ Contact
+## 📧 Contact
 
 For questions or support, please contact: [nikitabansod22@gmail.com]
 
@@ -261,13 +261,13 @@ For questions or support, please contact: [nikitabansod22@gmail.com]
 
 
 
-## ðŸ—ºï¸ Application Walkthrough & Screenshots
+## 🗺️ Application Walkthrough & Screenshots
 
-To ensure maximum readability, the screenshots are presented in logical user-flow sequence: **Guest Experience & Registration** âž¡ï¸ **Donor Portal & Gamification** âž¡ï¸ **Admin Panel & ML Analytics**.
+To ensure maximum readability, the screenshots are presented in logical user-flow sequence: **Guest Experience & Registration** ➡️ **Donor Portal & Gamification** ➡️ **Admin Panel & ML Analytics**.
 
 ---
 
-### ðŸŒ Guest Portal & Informational Pages
+### 🌐 Guest Portal & Informational Pages
 
 #### 1. Platform Landing Page
 ![Platform Landing Page](images/01-landing-page.png)
@@ -311,7 +311,7 @@ To ensure maximum readability, the screenshots are presented in logical user-flo
 
 ---
 
-### ðŸ©¸ Donor Portal Experience
+### 🩸 Donor Portal Experience
 
 #### 11. Donor Dashboard - Welcome & KPI Cards
 ![Donor Dashboard - Welcome & KPI Cards](images/11-donor-dashboard-upper.png)
@@ -387,7 +387,7 @@ To ensure maximum readability, the screenshots are presented in logical user-flo
 
 ---
 
-### ðŸ›¡ï¸ Administrative Portal
+### 🛡️ Administrative Portal
 
 #### 29. Admin Dashboard - KPI Summary
 ![Admin Dashboard - KPI Summary](images/28-admin-dashboard-overview.png)
@@ -460,4 +460,3 @@ To ensure maximum readability, the screenshots are presented in logical user-flo
 #### 46. Portal Settings (Configurations)
 ![Portal Settings (Configurations)](images/46-admin-portal-settings.png)
 *Platform-wide configuration forms allowing admins to manage the site name, notification emails, and toggle automatic emergency broadcast parameters.*
-
