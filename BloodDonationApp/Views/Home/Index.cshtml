@@ -1,0 +1,166 @@
+@inject BloodDonationApp.Data.ApplicationDbContext DbContext
+@using Microsoft.EntityFrameworkCore
+@using System.Linq
+@{
+    ViewData["Title"] = "Welcome to Donora";
+    var today = DateTime.Today;
+    var emergencyRequests = await DbContext.BloodRequests
+        .Where(r => r.Status == BloodDonationApp.Models.RequestStatus.Open && r.UrgencyLevel == BloodDonationApp.Models.UrgencyLevel.Critical && r.RequiredDate >= today)
+        .ToListAsync();
+}
+
+<div class="donora-hero-wrapper">
+    <div class="donora-hero row g-0">
+        <!-- LEFT HALF (50%): Deep red background -->
+        <div class="col-md-6 donora-hero-left d-flex align-items-center px-4 px-md-5 py-5 text-white">
+            <div class="hero-left-content">
+                <h1 class="donora-wordmark mb-3">DONORA</h1>
+                <p class="donora-tagline mb-5">
+                    A bespoke, luxury platform engineered to connect altruistic blood donors with critical healthcare needs. Bridging the gap, saving lives, preserving communities.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Donor" asp-action="Register" class="btn btn-register btn-lg px-4 py-3">Register as Donor</a>
+                    <a asp-controller="Home" asp-action="About" class="btn btn-learn btn-lg px-4 py-3">Learn More</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- RIGHT HALF (50%): White/light grey background -->
+        <div class="col-md-6 donora-hero-right d-flex align-items-center justify-content-center px-4 py-5">
+            <div class="portal-cards-container d-flex flex-column gap-3">
+                <!-- Donor Portal Access -->
+                <div class="card portal-card p-3">
+                    <div class="card-body p-0 d-flex flex-column align-items-center text-center">
+                        <div class="portal-icon mb-2">
+                            <i class="bi bi-droplet-fill text-danger fs-3"></i>
+                        </div>
+                        <h4 class="portal-title mb-1">Donor Portal</h4>
+                        <p class="portal-text mb-2 small">Update donation availability, view history, and edit profile.</p>
+                        <a asp-controller="Account" asp-action="UserLogin" class="btn btn-portal btn-sm w-100 py-1">Enter Portal</a>
+                    </div>
+                </div>
+
+                <!-- Hospital Portal Access -->
+                <div class="card portal-card p-3">
+                    <div class="card-body p-0 d-flex flex-column align-items-center text-center">
+                        <div class="portal-icon mb-2">
+                            <i class="bi bi-hospital text-danger fs-3"></i>
+                        </div>
+                        <h4 class="portal-title mb-1">Hospital Portal</h4>
+                        <p class="portal-text mb-2 small">Request blood units, track match status, cancel requests.</p>
+                        <a asp-controller="Account" asp-action="HospitalLogin" class="btn btn-portal btn-sm w-100 py-1">Enter Portal</a>
+                    </div>
+                </div>
+
+                <!-- Blood Bank Portal Access -->
+                <div class="card portal-card p-3">
+                    <div class="card-body p-0 d-flex flex-column align-items-center text-center">
+                        <div class="portal-icon mb-2">
+                            <i class="bi bi-droplet-half text-danger fs-3"></i>
+                        </div>
+                        <h4 class="portal-title mb-1">Blood Bank Portal</h4>
+                        <p class="portal-text mb-2 small">Update blood inventory and confirm completed donations.</p>
+                        <a asp-controller="Account" asp-action="BloodBankLogin" class="btn btn-portal btn-sm w-100 py-1">Enter Portal</a>
+                    </div>
+                </div>
+                
+                <!-- Admin Portal Access -->
+                <div class="card portal-card p-3">
+                    <div class="card-body p-0 d-flex flex-column align-items-center text-center">
+                        <div class="portal-icon mb-2">
+                            <i class="bi bi-shield-lock-fill text-danger fs-3"></i>
+                        </div>
+                        <h4 class="portal-title mb-1">Admin Portal</h4>
+                        <p class="portal-text mb-2 small">Manage requests, view system statistics, and review accounts.</p>
+                        <a asp-controller="Account" asp-action="AdminLogin" class="btn btn-portal btn-sm w-100 py-1">Enter Portal</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Live Blood Stock Heatmap Section -->
+<div class="row mt-5 pt-3">
+    <div class="col-12">
+        <partial name="_BloodInventoryHeatmap" />
+    </div>
+</div>
+
+@if (emergencyRequests != null && emergencyRequests.Any())
+{
+    <div class="row mt-5 pt-5 border-top">
+        <div class="col-12 mb-4 text-center">
+            <h2 class="display-5 fw-bold text-danger mb-2" style="font-family: 'Playfair Display', serif; color: var(--donora-red) !important;">Emergency Requests</h2>
+            <p class="text-muted">Urgent critical blood donations requested by hospitals. Please help if you can.</p>
+        </div>
+        <div class="emergency-cards-row">
+            @foreach (var request in emergencyRequests)
+            {
+                var isCritical = request.UrgencyLevel == BloodDonationApp.Models.UrgencyLevel.Critical;
+                var isUrgent = request.UrgencyLevel == BloodDonationApp.Models.UrgencyLevel.Urgent;
+                var isNormal = !isCritical && !isUrgent;
+
+                var cardClass = isCritical ? "card-urgency-critical" : (isUrgent ? "card-urgency-urgent" : "card-urgency-normal");
+                var badgeText = isCritical ? "🔴 CRITICAL NEED" : (isUrgent ? "🟠 URGENT NEED" : "🟢 BLOOD REQUEST");
+                var headerClass = isCritical ? "pulse-ring bg-donora-red" : (isUrgent ? "pulse-ring-slow bg-orange" : "bg-standard-red");
+
+                <div class="emergency-card-col">
+                    <div class="card h-100 border-0 @cardClass">
+                        <!-- Card Header -->
+                        <div class="card-header-alert @headerClass px-4 py-3 d-flex align-items-center justify-content-between">
+                            <span class="fw-bold"><i class="bi bi-exclamation-circle-fill me-2"></i>@badgeText</span>
+                            <span class="blood-type-badge">@request.BloodType</span>
+                        </div>
+                        <!-- Card Body -->
+                        <div class="card-body p-4 d-flex flex-column">
+                            <h4 class="patient-name mb-3">@request.PatientName</h4>
+                            
+                            <div class="info-rows flex-grow-1">
+                                <p class="info-row mb-2">
+                                    <i class="bi bi-hospital me-2 info-icon"></i>
+                                    <strong>Hospital:</strong> @request.Hospital
+                                </p>
+                                <p class="info-row mb-2">
+                                    <i class="bi bi-geo-alt me-2 info-icon"></i>
+                                    <strong>Location:</strong> @request.City
+                                </p>
+                                <p class="info-row mb-2">
+                                    <i class="bi bi-calendar-event me-2 info-icon"></i>
+                                    <strong>Required By:</strong> @request.RequiredDate.ToString("MMMM dd, yyyy")
+                                </p>
+                                <p class="info-row mb-3">
+                                    <i class="bi bi-droplet-half me-2 info-icon"></i>
+                                    <strong>Units Needed:</strong> @request.Units Unit(s)
+                                </p>
+                            </div>
+                            
+                            <hr class="card-divider my-3" />
+                            
+                            <div class="mt-auto text-center">
+                                <a href="tel:@request.ContactNumber" class="btn btn-contact w-100 text-uppercase">
+                                    <i class="bi bi-telephone-fill me-2"></i>Contact: @request.ContactNumber
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<div class="row mt-5 pt-5 border-top">
+    <div class="col-md-4 text-center mb-4">
+        <h4 style="font-family: 'Times New Roman', serif;" class="mb-2">1. Register</h4>
+        <p class="text-muted small">Join Donora as a verified blood donor in under two minutes.</p>
+    </div>
+    <div class="col-md-4 text-center mb-4">
+        <h4 style="font-family: 'Times New Roman', serif;" class="mb-2">2. Match</h4>
+        <p class="text-muted small">Hospitals and patients search for matches based on blood type and city.</p>
+    </div>
+    <div class="col-md-4 text-center mb-4">
+        <h4 style="font-family: 'Times New Roman', serif;" class="mb-2">3. Save Lives</h4>
+        <p class="text-muted small">Deliver critical care where and when it's needed most.</p>
+    </div>
+</div>

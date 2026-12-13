@@ -1,0 +1,48 @@
+@model BloodDonationApp.Models.BloodRequest
+@{
+    Layout = "_UserLayout";
+    ViewData["Title"] = "Confirm Cancellation - Donora";
+}
+
+<div class="row justify-content-center py-4 animate-fade-in">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-lg p-4 p-md-5 text-center">
+            <div class="mb-3 text-warning">
+                <i class="bi bi-exclamation-triangle-fill" style="font-size: 3.5rem;"></i>
+            </div>
+            <h3 class="font-serif text-danger mb-2">Cancel Blood Request</h3>
+            <p class="text-muted mb-4">
+                Are you sure you want to cancel Blood Request <strong>#@Model.Id</strong>?
+                This action cannot be undone and will update the status to <strong>Cancelled</strong>.
+            </p>
+
+            <div class="card bg-light border-0 p-3 mb-4 text-start small">
+                <div class="row">
+                    <div class="col-6 mb-2">
+                        <strong>Patient:</strong> @Model.PatientName
+                    </div>
+                    <div class="col-6 mb-2">
+                        <strong>Blood Type:</strong> <span class="badge bg-danger">@Model.BloodType</span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <strong>Units:</strong> @Model.Units
+                    </div>
+                    <div class="col-6 mb-2">
+                        <strong>Current Status:</strong> <span class="badge bg-warning text-dark text-uppercase">@Model.Status</span>
+                    </div>
+                    <div class="col-12">
+                        <strong>Hospital:</strong> @Model.Hospital, @Model.City
+                    </div>
+                </div>
+            </div>
+
+            <form asp-action="CancelConfirmed" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <div class="d-flex justify-content-center gap-3">
+                    <a asp-action="List" class="btn btn-secondary px-4 text-uppercase">Keep Request</a>
+                    <button type="submit" class="btn btn-danger px-4 text-uppercase">Yes, Cancel Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

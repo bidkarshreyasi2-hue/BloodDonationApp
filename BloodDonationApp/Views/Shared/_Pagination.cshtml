@@ -1,0 +1,36 @@
+@model dynamic
+#pragma warning disable CS8602
+@if (Model != null && Model.TotalPages > 1)
+{
+    <nav aria-label="Page navigation" class="mt-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="text-muted small">
+                Showing page @Model.Page of @Model.TotalPages (@Model.TotalCount total records)
+            </span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                    <a class="page-link" href="?page=@(Model.Page - 1)&pageSize=@Model.PageSize@(ViewBag.StatusFilter != null ? $"&status={ViewBag.StatusFilter}" : "")@(ViewBag.UrgencyFilter != null ? $"&urgency={ViewBag.UrgencyFilter}" : "")" aria-label="Previous">
+                        <span aria-hidden="true">&laquo; Prev</span>
+                    </a>
+                </li>
+                @{
+                    int startPage = Math.Max(1, (int)Model.Page - 2);
+                    int endPage = Math.Min((int)Model.TotalPages, (int)Model.Page + 2);
+                }
+                @for (int p = startPage; p <= endPage; p++)
+                {
+                    <li class="page-item @(p == Model.Page ? "active" : "")">
+                        <a class="page-link" href="?page=@p&pageSize=@Model.PageSize@(ViewBag.StatusFilter != null ? $"&status={ViewBag.StatusFilter}" : "")@(ViewBag.UrgencyFilter != null ? $"&urgency={ViewBag.UrgencyFilter}" : "")">@p</a>
+                    </li>
+                }
+                <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                    <a class="page-link" href="?page=@(Model.Page + 1)&pageSize=@Model.PageSize@(ViewBag.StatusFilter != null ? $"&status={ViewBag.StatusFilter}" : "")@(ViewBag.UrgencyFilter != null ? $"&urgency={ViewBag.UrgencyFilter}" : "")" aria-label="Next">
+                        <span aria-hidden="true">Next &raquo;</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+}
+#pragma warning restore CS8602
+

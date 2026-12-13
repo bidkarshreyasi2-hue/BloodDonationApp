@@ -1,0 +1,61 @@
+@model BloodDonationApp.Models.BloodRequest
+@{
+    Layout = "_HospitalLayout";
+    ViewData["Title"] = "Request Confirmed - Donora Hospital";
+}
+
+<div class="row justify-content-center py-4 animate-fade-in">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-lg text-center p-4 p-md-5">
+            <div class="mb-3 text-success">
+                <i class="bi bi-check-circle-fill" style="font-size: 3.5rem;"></i>
+            </div>
+            <h2 class="font-serif text-danger mb-2">Hospital Blood Request Created</h2>
+            <p class="text-muted mb-4">Your blood request has been successfully registered and broadcasted across Donora.</p>
+
+            <div class="card bg-light border-0 p-4 mb-4 text-start">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Request ID</small>
+                        <h4 class="text-danger mb-0 font-monospace">#@Model.Id</h4>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Current Status</small>
+                        <div>
+                            <span class="badge bg-warning text-dark text-uppercase fs-6">@Model.Status</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Patient Name</small>
+                        <p class="fw-bold mb-0">@(Model.IsAnonymous ? "Anonymous Patient" : Model.PatientName)</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Blood Required</small>
+                        <p class="fw-bold mb-0"><span class="badge bg-danger">@Model.BloodType</span> (@Model.Units Unit(s))</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Hospital Facility</small>
+                        <p class="mb-0">@Model.Hospital, @Model.City</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Required Date</small>
+                        <p class="mb-0">@Model.RequiredDate.ToString("dd MMM yyyy")</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Urgency Level</small>
+                        <p class="mb-0"><span class="badge bg-danger text-uppercase">@Model.UrgencyLevel</span></p>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Contact Phone</small>
+                        <p class="mb-0">@Model.ContactNumber</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2">
+                <a asp-action="Requests" class="btn btn-primary text-uppercase py-2 px-4">View My Requests</a>
+                <a asp-action="Create" class="btn btn-secondary text-uppercase py-2 px-4">Create Another</a>
+            </div>
+        </div>
+    </div>
+</div>

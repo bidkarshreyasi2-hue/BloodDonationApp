@@ -1,0 +1,161 @@
+@model IEnumerable<BloodDonationApp.Models.BloodRequest>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Manage Blood Requests";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+    <h1 style="font-family: 'Times New Roman', serif;">Manage Blood Requests</h1>
+    <span class="badge bg-danger py-2 px-3 text-uppercase">Admin Portal</span>
+</div>
+
+<!-- Filter Bar -->
+<div class="card border-0 shadow-sm p-4 mb-4 bg-light">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-4 col-sm-6">
+            <label for="status" class="form-label small fw-bold text-uppercase" style="color: #2C3E50; letter-spacing: 0.5px;">Filter by Status</label>
+            <select name="status" id="status" class="form-select border-1 shadow-sm">
+                <option value="">-- All Statuses --</option>
+                @foreach (var s in new[] { "Open", "Matched", "Fulfilled", "Cancelled" })
+                {
+                    if (ViewBag.StatusFilter == s)
+                    {
+                        <option value="@s" selected="selected">@s</option>
+                    }
+                    else
+                    {
+                        <option value="@s">@s</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <label for="urgency" class="form-label small fw-bold text-uppercase" style="color: #2C3E50; letter-spacing: 0.5px;">Filter by Urgency</label>
+            <select name="urgency" id="urgency" class="form-select border-1 shadow-sm">
+                <option value="">-- All Urgencies --</option>
+                @foreach (var u in new[] { "Normal", "Urgent", "Critical" })
+                {
+                    if (ViewBag.UrgencyFilter == u)
+                    {
+                        <option value="@u" selected="selected">@u</option>
+                    }
+                    else
+                    {
+                        <option value="@u">@u</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-4 col-sm-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary shadow-sm flex-grow-1 text-uppercase py-2 fw-bold">Filter</button>
+            <a asp-action="BloodRequests" class="btn btn-outline-secondary shadow-sm flex-grow-1 text-uppercase py-2 fw-bold">Clear</a>
+        </div>
+    </form>
+</div>
+
+<div class="card border-0 shadow-sm p-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Patient Details</th>
+                    <th>Blood Type</th>
+                    <th>Urgency</th>
+                    <th>Units</th>
+                    <th>Hospital</th>
+                    <th>City</th>
+                    <th>Required Date</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@request.PatientName</strong>
+                            @if (request.IsAnonymous)
+                            {
+                                <span class="badge bg-secondary ms-1" style="font-size: 0.7rem; font-weight: normal; text-transform: uppercase;">Anonymous</span>
+                            }
+                            <br />
+                            <small class="text-muted">Req: @request.RequesterName</small>
+                            @if (!string.IsNullOrEmpty(request.RequesterEmail))
+                            {
+                                <small class="text-muted"> (@request.RequesterEmail)</small>
+                            }
+                            <br /><small class="text-muted">Contact: @request.ContactNumber</small>
+                            @if (!string.IsNullOrEmpty(request.Diagnosis))
+                            {
+                                <br /><small class="text-info"><i class="bi bi-info-circle"></i> Diagnosis: @request.Diagnosis</small>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge bg-danger fs-6">@request.BloodType</span>
+                        </td>
+                        <td>
+                            @{
+                                var urgencyClass = request.UrgencyLevel switch
+                                {
+                                    BloodDonationApp.Models.UrgencyLevel.Critical => "bg-danger",
+                                    BloodDonationApp.Models.UrgencyLevel.Urgent => "bg-warning text-dark",
+                                    _ => "bg-success"
+                                };
+                            }
+                            <span class="badge @urgencyClass text-uppercase py-1 px-2">@request.UrgencyLevel</span>
+                        </td>
+                        <td>@request.Units Unit(s)</td>
+                        <td>@request.Hospital</td>
+                        <td>@request.City</td>
+                        <td>@request.RequiredDate.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @{
+                                var statusBadgeClass = request.Status switch
+                                {
+                                    BloodDonationApp.Models.RequestStatus.Open => "bg-warning text-dark",
+                                    BloodDonationApp.Models.RequestStatus.Matched => "bg-info text-dark",
+                                    BloodDonationApp.Models.RequestStatus.Fulfilled => "bg-success text-white",
+                                    BloodDonationApp.Models.RequestStatus.Cancelled => "bg-secondary text-white",
+                                    _ => "bg-light text-dark"
+                                };
+                            }
+                            <span class="badge @statusBadgeClass p-2 text-uppercase">
+                                @request.Status
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-1">
+                                @if (request.Status == BloodDonationApp.Models.RequestStatus.Open)
+                                {
+                                    <a asp-action="MatchDonors" asp-route-requestId="@request.Id" class="btn btn-sm btn-outline-primary text-uppercase py-1">Match Donors</a>
+                                    <form asp-action="MakeEmergency" asp-route-id="@request.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-danger text-uppercase py-1" title="Mark as Critical Emergency">Emergency</button>
+                                    </form>
+                                    <form asp-action="RejectRequest" asp-route-id="@request.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger text-uppercase py-1">Cancel</button>
+                                    </form>
+                                }
+                                else if (request.Status == BloodDonationApp.Models.RequestStatus.Matched)
+                                {
+                                    <a asp-action="MatchDonors" asp-route-requestId="@request.Id" class="btn btn-sm btn-outline-primary text-uppercase py-1">Re-match</a>
+                                    <form asp-action="RejectRequest" asp-route-id="@request.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger text-uppercase py-1">Cancel</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">No actions</span>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pagination" model="Model" />
+</div>

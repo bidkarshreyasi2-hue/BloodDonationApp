@@ -1,0 +1,17 @@
+@using BloodDonationApp.Models
+@model List<StockLedgerEntry>
+@{ Layout = "_BloodBankLayout"; ViewData["Title"] = "Stock Ledger"; }
+<h2>Stock Ledger</h2>
+<p class="text-muted small">Every change to a blood bag: what changed, when and why (latest 300).</p>
+<a class="btn btn-outline-secondary btn-sm mb-2" href="/BloodUnits">Back to Blood Bags</a>
+<table class="table table-sm table-hover">
+    <tr><th>When</th><th>Bag</th><th>Group</th><th>From</th><th>To</th><th>Request</th><th>Reason</th></tr>
+    @foreach (var l in Model)
+    {
+        <tr>
+            <td>@l.Timestamp.ToString("dd MMM yyyy HH:mm")</td><td>#@l.BloodUnitId</td><td>@l.BloodType</td>
+            <td>@l.FromStatus</td><td>@l.ToStatus</td><td>@(l.RequestId == null ? "-" : "#" + l.RequestId)</td><td>@l.Reason</td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="7" class="text-muted">No stock changes recorded yet.</td></tr> }
+</table>

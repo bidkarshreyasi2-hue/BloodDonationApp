@@ -1,0 +1,122 @@
+@model IEnumerable<BloodDonationApp.Models.BloodRequest>
+@{
+    Layout = "_HospitalLayout";
+    ViewData["Title"] = "My Blood Requests - Donora Hospital";
+}
+
+<div class="animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h1 class="h2 mb-1 font-serif text-danger">My Blood Requests</h1>
+            <p class="text-muted small mb-0">Track all requests submitted by your hospital facility.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary text-uppercase py-2 px-3">
+            <i class="bi bi-plus-circle-fill me-1"></i> Create Request
+        </a>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="card border-0 shadow-sm p-3 mb-4 bg-light">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-auto">
+                <label class="small fw-bold text-uppercase text-muted">Status Filter:</label>
+            </div>
+            <div class="col-auto">
+                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">-- All Statuses --</option>
+                    @foreach (var s in new[] { "Open", "Matched", "Fulfilled", "Cancelled" })
+                    {
+                        if (ViewBag.SelectedStatus == s)
+                        {
+                            <option value="@s" selected="selected">@s</option>
+                        }
+                        else
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    }
+                </select>
+            </div>
+            @if (!string.IsNullOrEmpty(ViewBag.SelectedStatus))
+            {
+                <div class="col-auto">
+                    <a asp-action="Requests" class="btn btn-outline-secondary btn-sm">Clear Filter</a>
+                </div>
+            }
+        </form>
+    </div>
+
+    <div class="card border-0 shadow-sm p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient Name</th>
+                        <th>Blood Type</th>
+                        <th>Units</th>
+                        <th>Urgency</th>
+                        <th>Required Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var req in Model)
+                        {
+                            var statusBadge = req.Status switch
+                            {
+                                BloodDonationApp.Models.RequestStatus.Open => "bg-warning text-dark",
+                                BloodDonationApp.Models.RequestStatus.Matched => "bg-info text-dark",
+                                BloodDonationApp.Models.RequestStatus.Fulfilled => "bg-success",
+                                BloodDonationApp.Models.RequestStatus.Cancelled => "bg-secondary",
+                                _ => "bg-light text-dark"
+                            };
+
+                            var urgencyBadge = req.UrgencyLevel switch
+                            {
+                                BloodDonationApp.Models.UrgencyLevel.Critical => "bg-danger",
+                                BloodDonationApp.Models.UrgencyLevel.Urgent => "bg-warning text-dark",
+                                _ => "bg-success"
+                            };
+
+                            <tr>
+                                <td><strong>#@req.Id</strong></td>
+                                <td>
+                                    <strong>@(req.IsAnonymous ? "Anonymous Patient" : req.PatientName)</strong>
+                                    @if (!string.IsNullOrEmpty(req.Diagnosis))
+                                    {
+                                        <br /><small class="text-muted"><i class="bi bi-info-circle"></i> @req.Diagnosis</small>
+                                    }
+                                </td>
+                                <td><span class="badge bg-danger fs-6">@req.BloodType</span></td>
+                                <td><strong>@req.Units</strong> Unit(s)</td>
+                                <td><span class="badge @urgencyBadge text-uppercase">@req.UrgencyLevel</span></td>
+                                <td>@req.RequiredDate.ToString("yyyy-MM-dd")</td>
+                                <td><span class="badge @statusBadge text-uppercase py-1 px-2">@req.Status</span></td>
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <a asp-action="Details" asp-route-id="@req.Id" class="btn btn-sm btn-outline-primary py-1">Details</a>
+                                        @if (req.Status == BloodDonationApp.Models.RequestStatus.Open || req.Status == BloodDonationApp.Models.RequestStatus.Matched)
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@req.Id" class="btn btn-sm btn-outline-secondary py-1">Edit</a>
+                                            <a asp-action="Cancel" asp-route-id="@req.Id" class="btn btn-sm btn-outline-danger py-1">Cancel</a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">No requests found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

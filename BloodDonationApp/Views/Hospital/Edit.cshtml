@@ -1,0 +1,108 @@
+@model BloodDonationApp.Models.BloodRequest
+@{
+    Layout = "_HospitalLayout";
+    ViewData["Title"] = "Edit Blood Request - Donora Hospital";
+}
+
+<div class="row justify-content-center py-3 animate-fade-in">
+    <div class="col-md-9">
+        <div class="card border-0 shadow-sm p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                <h2 class="h3 font-serif text-danger mb-0">Edit Blood Request #@Model.Id</h2>
+                <a asp-action="Requests" class="btn btn-secondary btn-sm">&larr; Back to Requests</a>
+            </div>
+
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label asp-for="PatientName" class="form-label text-uppercase small fw-bold text-danger">Patient Name</label>
+                        <input asp-for="PatientName" class="form-control" required />
+                        <span asp-validation-for="PatientName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label asp-for="BloodType" class="form-label text-uppercase small fw-bold text-danger">Blood Group</label>
+                        <select asp-for="BloodType" class="form-select" required>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                        <span asp-validation-for="BloodType" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 form-group mb-3">
+                        <label asp-for="Units" class="form-label text-uppercase small fw-bold text-danger">Units Required</label>
+                        <input asp-for="Units" class="form-control" type="number" min="1" max="50" required />
+                        <span asp-validation-for="Units" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4 form-group mb-3">
+                        <label asp-for="UrgencyLevel" class="form-label text-uppercase small fw-bold text-danger">Urgency Level</label>
+                        <select asp-for="UrgencyLevel" class="form-select" required>
+                            <option value="Normal">Normal</option>
+                            <option value="Urgent">Urgent</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                        <span asp-validation-for="UrgencyLevel" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4 form-group mb-3">
+                        <label asp-for="RequiredDate" class="form-label text-uppercase small fw-bold text-danger">Required By Date</label>
+                        <input asp-for="RequiredDate" class="form-control" type="date" required />
+                        <span asp-validation-for="RequiredDate" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label asp-for="ContactNumber" class="form-label text-uppercase small fw-bold text-danger">Emergency Contact Phone</label>
+                        <input asp-for="ContactNumber" class="form-control" required />
+                        <span asp-validation-for="ContactNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label asp-for="Diagnosis" class="form-label text-uppercase small fw-bold text-danger">Diagnosis</label>
+                        <input asp-for="Diagnosis" class="form-control" />
+                        <span asp-validation-for="Diagnosis" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label asp-for="RequesterName" class="form-label text-uppercase small fw-bold text-danger">Attending Physician / Staff</label>
+                        <input asp-for="RequesterName" class="form-control" required />
+                        <span asp-validation-for="RequesterName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label asp-for="RequesterEmail" class="form-label text-uppercase small fw-bold text-danger">Contact Email</label>
+                        <input asp-for="RequesterEmail" class="form-control" type="email" />
+                        <span asp-validation-for="RequesterEmail" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <input type="hidden" asp-for="Hospital" />
+                <input type="hidden" asp-for="City" />
+
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary text-uppercase px-4">Save Changes</button>
+                    <a asp-action="Requests" class="btn btn-secondary text-uppercase px-4">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

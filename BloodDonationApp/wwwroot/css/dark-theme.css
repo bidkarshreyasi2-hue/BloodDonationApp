@@ -1,0 +1,36 @@
+/* dark-theme.css - Design tokens for Dark Mode (Red/Dark Navy theme) */
+
+[data-theme="dark"] {
+    /* Primary Accent: Accessible Coral Red for readability in dark mode (6.66:1 on #1A1A2E) */
+    --primary: #FF7875;          /* High Contrast Red, WCAG AA compliant */
+    --primary-hover: #FF9C9A;    /* Lighter Coral Red */
+    --primary-light: #3D1C1A;    /* Dark Red Tint */
+    --primary-border: #5C2621;   /* Dark Red Border */
+    
+    --success: #2ECC71;          /* 8.12:1 on #1A1A2E, 5.53:1 on success-light */
+    --success-light: #1E3F2E;
+    --danger: #FF7875;           /* Matching accessible red (6.66:1 on #1A1A2E) */
+    --danger-light: #3D1C1A;
+    --warning: #F1C40F;          /* Bright Gold (10.27:1 on #1A1A2E, 7.12:1 on warning-light) */
+    --warning-light: #3F371E;
+    --info: #5DADE2;             /* High Contrast Sky Blue (6.94:1 on #1A1A2E) */
+    --info-light: #1A364A;
+    
+    --bg-default: #0E0E1B;       /* Extra dark background */
+    --bg-card: #1A1A2E;          /* Dark navy/slate card background */
+    --bg-navbar: #1A1A2E;
+    --bg-sidebar: #0E0E1B;
+    
+    --border-color: #2D2D44;     /* Dark metallic border */
+    --text-primary: #F8F9FA;     /* Light Gray text (14.8:1 on #1A1A2E) */
+    --text-secondary: #CBD5E1;   /* Pale gray text (11.08:1 on #1A1A2E) */
+    --text-muted: #9CA3AF;       /* Light Muted text (6.72:1 on #1A1A2E, WCAG AA compliant) */
+    --text-on-dark: #F8F9FA;
+    
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    --card-shadow-hover: 0 20px 30px rgba(0, 0, 0, 0.45);
+    
+    --glass-bg: rgba(26, 26, 46, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+}

@@ -1,0 +1,133 @@
+@model BloodDonationApp.Models.BloodRequest
+@{
+    Layout = "_HospitalLayout";
+    ViewData["Title"] = "Create Blood Request - Donora Hospital";
+}
+
+<div class="row justify-content-center py-3 animate-fade-in">
+    <div class="col-md-9">
+        <div class="card border-0 shadow-sm p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                <h2 class="h3 font-serif text-danger mb-0">Create Hospital Blood Request</h2>
+                <a asp-action="Requests" class="btn btn-secondary btn-sm">&larr; Back to Requests</a>
+            </div>
+            
+            <p class="text-muted small mb-4">
+                Submit an official blood requirement for your hospital. Upon creation, the request will be flagged as <strong>Open</strong> and matching donors in your city will be alerted immediately.
+            </p>
+
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <!-- Hospital & Location Info (Pre-filled) -->
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="Hospital" class="form-label fw-semibold text-dark">Hospital name</label>
+                        <input asp-for="Hospital" id="Hospital" class="form-control" aria-describedby="Hospital-error" required />
+                        <span id="Hospital-error" asp-validation-for="Hospital" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="City" class="form-label fw-semibold text-dark">City</label>
+                        <input asp-for="City" id="City" class="form-control" autocomplete="address-level2" aria-describedby="City-error" required />
+                        <span id="City-error" asp-validation-for="City" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <!-- Patient & Blood Details -->
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="PatientName" class="form-label fw-semibold text-dark">Patient name</label>
+                        <input asp-for="PatientName" id="PatientName" class="form-control" placeholder="e.g. Rahul Sharma" aria-describedby="PatientName-error" required />
+                        <span id="PatientName-error" asp-validation-for="PatientName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="BloodType" class="form-label fw-semibold text-dark">Blood group required</label>
+                        <select asp-for="BloodType" id="BloodType" class="form-select" aria-describedby="BloodType-error" required>
+                            <option value="">-- Select Blood Group --</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                        <span id="BloodType-error" asp-validation-for="BloodType" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 form-group mb-3">
+                        <label for="Units" class="form-label fw-semibold text-dark">Units required</label>
+                        <input asp-for="Units" id="Units" class="form-control" type="number" min="1" max="50" required placeholder="e.g. 2" aria-describedby="Units-error" />
+                        <span id="Units-error" asp-validation-for="Units" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4 form-group mb-3">
+                        <label for="UrgencyLevel" class="form-label fw-semibold text-dark">Urgency level</label>
+                        <select asp-for="UrgencyLevel" id="UrgencyLevel" class="form-select" aria-describedby="UrgencyLevel-error" required>
+                            <option value="Normal">Normal</option>
+                            <option value="Urgent">Urgent</option>
+                            <option value="Critical">Critical (Immediate Emergency)</option>
+                        </select>
+                        <span id="UrgencyLevel-error" asp-validation-for="UrgencyLevel" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4 form-group mb-3">
+                        <label for="RequiredDate" class="form-label fw-semibold text-dark">Required by date</label>
+                        <input asp-for="RequiredDate" id="RequiredDate" class="form-control" type="date" aria-describedby="RequiredDate-error" required />
+                        <span id="RequiredDate-error" asp-validation-for="RequiredDate" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <!-- Contact & Diagnosis -->
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="ContactNumber" class="form-label fw-semibold text-dark">Emergency contact phone</label>
+                        <input asp-for="ContactNumber" id="ContactNumber" class="form-control" autocomplete="tel" aria-describedby="ContactNumber-error" required placeholder="e.g. 9876543210" />
+                        <span id="ContactNumber-error" asp-validation-for="ContactNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="Diagnosis" class="form-label fw-semibold text-dark">Diagnosis / Surgical context</label>
+                        <input asp-for="Diagnosis" id="Diagnosis" class="form-control" aria-describedby="Diagnosis-error" placeholder="e.g. Emergency Cardiac Surgery" />
+                        <span id="Diagnosis-error" asp-validation-for="Diagnosis" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="RequesterName" class="form-label fw-semibold text-dark">Attending physician / staff</label>
+                        <input asp-for="RequesterName" id="RequesterName" class="form-control" autocomplete="name" aria-describedby="RequesterName-error" required placeholder="e.g. Dr. A. Verma" />
+                        <span id="RequesterName-error" asp-validation-for="RequesterName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="RequesterEmail" class="form-label fw-semibold text-dark">Contact email</label>
+                        <input asp-for="RequesterEmail" id="RequesterEmail" class="form-control" type="email" autocomplete="email" aria-describedby="RequesterEmail-error" placeholder="e.g. bloodbank@hospital.org" />
+                        <span id="RequesterEmail-error" asp-validation-for="RequesterEmail" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="IsAnonymous" id="IsAnonymous" class="form-check-input" type="checkbox" />
+                    <label for="IsAnonymous" class="form-check-label fw-semibold text-dark">
+                        Keep Patient Name Anonymous in Public Listings
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary w-100 py-3 text-uppercase">Submit Blood Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

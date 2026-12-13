@@ -1,0 +1,80 @@
+@using BloodDonationApp.Models
+@using BloodDonationApp.Helpers
+@model List<BloodUnit>
+@{
+    Layout = "_BloodBankLayout";
+    var tti = ViewBag.Tti as Dictionary<int, TtiResult> ?? new Dictionary<int, TtiResult>();
+    var requests = ViewBag.Requests as List<BloodRequest> ?? new List<BloodRequest>();
+    var firstOut = BloodUnitRules.FirstExpiringFirstOut(Model);
+}
+<h2>Blood Bags</h2>
+<a class="btn btn-outline-danger btn-sm mb-2" href="/BloodUnits/Ledger">Stock Ledger (history)</a>
+<p class="text-muted small">Screen each quarantined bag with the five TTI tests. A bag with any positive test is discarded. Available bags marked "Use first" expire earliest in their blood group.</p>
+<table class="table align-middle">
+    <tr><th>Bag</th><th>Group</th><th>Collected</th><th>Expires</th><th>Status</th><th>TTI result</th><th>Request</th><th>Action</th></tr>
+    @foreach (var u in Model)
+    {
+        var actions = u.Status switch
+        {
+            UnitStatus.Available => new[] { (UnitStatus.Reserved, "Reserve") },
+            UnitStatus.Reserved => new[] { (UnitStatus.Issued, "Issue"), (UnitStatus.Available, "Release") },
+            _ => Array.Empty<(UnitStatus, string)>()
+        };
+        <tr>
+            <td>#@u.Id</td><td>@u.BloodType</td><td>@u.CollectedOn.ToString("dd MMM")</td>
+            <td>@u.ExpiresOn.ToString("dd MMM yyyy")</td>
+            <td>
+                @u.Status
+                @if (u.Status == UnitStatus.Available && firstOut.TryGetValue(u.BloodType, out var firstId) && firstId == u.Id)
+                {
+                    <span class="badge bg-success ms-1">Use first</span>
+                }
+            </td>
+            <td>
+                @if (tti.TryGetValue(u.Id, out var t))
+                {
+                    var pos = TtiRules.PositiveTests(t.Hiv, t.Hbsag, t.Hcv, t.Syphilis, t.Malaria);
+                    <span class="small">@(pos.Count == 0 ? "All negative" : "Positive: " + string.Join(", ", pos))</span>
+                }
+                else
+                {
+                    <span class="text-muted">-</span>
+                }
+            </td>
+            <td>@(u.RequestId == null ? "-" : "#" + u.RequestId)</td>
+            <td>
+                @if (u.Status == UnitStatus.Quarantine)
+                {
+                    <form asp-action="Screen" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@u.Id" />
+                        <span class="small me-1">Tick any test that is <b>positive</b>:</span>
+                        <label class="small me-2"><input type="checkbox" name="hiv" value="true" /> HIV</label>
+                        <label class="small me-2"><input type="checkbox" name="hbsag" value="true" /> HBsAg</label>
+                        <label class="small me-2"><input type="checkbox" name="hcv" value="true" /> HCV</label>
+                        <label class="small me-2"><input type="checkbox" name="syphilis" value="true" /> Syphilis</label>
+                        <label class="small me-2"><input type="checkbox" name="malaria" value="true" /> Malaria</label>
+                        <button class="btn btn-sm btn-outline-danger">Record TTI result</button>
+                    </form>
+                }
+                @foreach (var (to, label) in actions)
+                {
+                    <form asp-action="Change" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@u.Id" />
+                        <input type="hidden" name="to" value="@to" />
+                        @if (to == UnitStatus.Reserved)
+                        {
+                            <select name="requestId" class="form-select form-select-sm d-inline w-auto" required>
+                                <option value="">Select @u.BloodType request</option>
+                                @foreach (var r in requests.Where(r => r.BloodType == u.BloodType))
+                                {
+                                    <option value="@r.Id">#@r.Id @r.Hospital (@r.Units unit)</option>
+                                }
+                            </select>
+                        }
+                        <button class="btn btn-sm btn-outline-danger">@label</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+</table>

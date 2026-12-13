@@ -1,0 +1,115 @@
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio cache/options
+.vs/
+
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# Rider
+.idea/
+*.sln.iml
+*.sw?
+*.swp
+*.swo
+
+# NuGet
+*.nuget.props
+*.nuget.targets
+.nuget/
+
+# Entity Framework
+*.db
+*.sqlite
+*.sqlite3
+
+# Application logs
+logs/
+*.log
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Test Results
+TestResults/
+*.trx
+*.coverage
+
+# Local environment files
+.env
+.env.local
+*.env
+
+# Published files
+publish/
+PublishProfiles/
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# ReSharper is a .NET coding add-in
+.resharper
+*.resharper
+.ReSharper.user
+
+# Temporary build files
+bin/
+obj/
+
+# Package Manager Files
+packages/
+!packages/repositories.config
+*.nupkg
+*.snupkg
+
+# Coverage Report
+CoverageReport/
+coverage.opencover.xml
+coverage.cobertura.xml
+
+# BenchmarkDotNet
+BenchmarkDotNet.Artifacts/
+
+# Project specific
+appsettings.Development.json
+appsettings.Production.json
+.DS_Store
+*.db-shm
+*.db-wal
+
+# Generated files
+*.designer.cs
+
+# Security & Hygiene
+BloodDonation.db
+logs/
+dashboard_dump.html
+bin/
+obj/

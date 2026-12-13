@@ -1,0 +1,168 @@
+@model BloodDonationApp.Models.BloodRequest
+@{
+    Layout = "_HospitalLayout";
+    ViewData["Title"] = $"Request #{Model.Id} Details - Donora Hospital";
+
+    var statusBadge = Model.Status switch
+    {
+        BloodDonationApp.Models.RequestStatus.Open => "bg-warning text-dark",
+        BloodDonationApp.Models.RequestStatus.Matched => "bg-info text-dark",
+        BloodDonationApp.Models.RequestStatus.Fulfilled => "bg-success",
+        BloodDonationApp.Models.RequestStatus.Cancelled => "bg-secondary",
+        _ => "bg-light text-dark"
+    };
+
+    var urgencyBadge = Model.UrgencyLevel switch
+    {
+        BloodDonationApp.Models.UrgencyLevel.Critical => "bg-danger",
+        BloodDonationApp.Models.UrgencyLevel.Urgent => "bg-warning text-dark",
+        _ => "bg-success"
+    };
+}
+
+<div class="animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <div>
+            <h2 class="h3 font-serif text-danger mb-0">Blood Request Details</h2>
+            <small class="text-muted">Tracking Request #@Model.Id</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Requests" class="btn btn-secondary btn-sm">&larr; Back to Requests</a>
+            @if (Model.Status == BloodDonationApp.Models.RequestStatus.Open || Model.Status == BloodDonationApp.Models.RequestStatus.Matched)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm">Edit</a>
+                <a asp-action="Cancel" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">Cancel Request</a>
+            }
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main details -->
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Patient & Request Details</h5>
+                    <span class="badge @statusBadge text-uppercase py-2 px-3 fs-6">@Model.Status</span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Patient Name</small>
+                        <p class="fs-5 mb-0 fw-bold">@(Model.IsAnonymous ? "Anonymous Patient" : Model.PatientName)</p>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Blood Group & Units</small>
+                        <p class="mb-0">
+                            <span class="badge bg-danger fs-6">@Model.BloodType</span> 
+                            <strong class="ms-1">@Model.Units Unit(s)</strong>
+                        </p>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Urgency</small>
+                        <p class="mb-0"><span class="badge @urgencyBadge text-uppercase">@Model.UrgencyLevel</span></p>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Required Date</small>
+                        <p class="mb-0">@Model.RequiredDate.ToString("dd MMMM yyyy")</p>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Hospital Facility</small>
+                        <p class="mb-0">@Model.Hospital, @Model.City</p>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Contact Phone</small>
+                        <p class="mb-0">@Model.ContactNumber</p>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Diagnosis))
+                    {
+                        <div class="col-12">
+                            <small class="text-uppercase text-muted fw-bold">Diagnosis / Notes</small>
+                            <p class="mb-0 text-muted">@Model.Diagnosis</p>
+                        </div>
+                    }
+
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Requested By</small>
+                        <p class="mb-0">@Model.RequesterName (@(Model.RequesterEmail ?? "No email"))</p>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <small class="text-uppercase text-muted fw-bold">Created At</small>
+                        <p class="mb-0">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss") UTC</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fulfillment Status Sidebar -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4">
+                <h5 class="fw-bold mb-3">Fulfillment Status</h5>
+                @if (Model.FulfilledByDonor != null)
+                {
+                    <div class="alert alert-info mb-3">
+                        <div class="fw-bold"><i class="bi bi-person-check-fill me-1"></i> Assigned Donor:</div>
+                        <div>@Model.FulfilledByDonor.Name</div>
+                        <small class="text-muted">Blood: @Model.FulfilledByDonor.BloodType | Phone: @Model.FulfilledByDonor.Phone</small>
+                    </div>
+                }
+                else if (Model.Status == BloodDonationApp.Models.RequestStatus.Matched)
+                {
+                    <div class="alert alert-info mb-3">
+                        <i class="bi bi-info-circle me-1"></i> A donor has been matched and assigned to this request.
+                    </div>
+                }
+                else if (Model.Status == BloodDonationApp.Models.RequestStatus.Open)
+                {
+                    <div class="alert alert-warning mb-3">
+                        <i class="bi bi-hourglass-split me-1"></i> Currently Open. Awaiting donor match or donor response.
+                    </div>
+                }
+                else if (Model.Status == BloodDonationApp.Models.RequestStatus.Fulfilled)
+                {
+                    <div class="alert alert-success mb-3">
+                        <i class="bi bi-check-all me-1"></i> Donation has been confirmed and request fulfilled!
+                        @if (Model.FulfilledAt.HasValue)
+                        {
+                            <div class="small mt-1">Fulfilled At: @Model.FulfilledAt.Value.ToString("yyyy-MM-dd HH:mm")</div>
+                        }
+                    </div>
+                }
+                else if (Model.Status == BloodDonationApp.Models.RequestStatus.Cancelled)
+                {
+                    <div class="alert alert-secondary mb-3">
+                        <i class="bi bi-x-circle me-1"></i> Request has been cancelled.
+                    </div>
+                }
+
+                <div class="small text-muted">
+                    <strong>Allowed Next States:</strong>
+                    @if (Model.Status == BloodDonationApp.Models.RequestStatus.Open)
+                    {
+                        <ul class="mb-0 ps-3 mt-1">
+                            <li>Matched (upon donor assignment)</li>
+                            <li>Cancelled (upon withdrawal)</li>
+                        </ul>
+                    }
+                    else if (Model.Status == BloodDonationApp.Models.RequestStatus.Matched)
+                    {
+                        <ul class="mb-0 ps-3 mt-1">
+                            <li>Fulfilled (upon donation confirmation)</li>
+                            <li>Cancelled (if unable to proceed)</li>
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="mb-0 mt-1">Terminal state (no further transitions allowed).</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

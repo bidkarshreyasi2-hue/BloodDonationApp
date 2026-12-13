@@ -1,0 +1,108 @@
+@inject BloodDonationApp.Data.ApplicationDbContext DbContext
+@{
+    var userName = HttpContextAccessor.HttpContext?.Session.GetString("HospitalName") 
+        ?? HttpContextAccessor.HttpContext?.Session.GetString("UserName") 
+        ?? "Hospital";
+    var hospitalIdStr = HttpContextAccessor.HttpContext?.Session.GetString("HospitalId")
+        ?? HttpContextAccessor.HttpContext?.Session.GetString("UserId");
+    int.TryParse(hospitalIdStr, out int hospitalId);
+    var openRequestsCount = DbContext.BloodRequests.Count(r => r.HospitalId == hospitalId && r.Status == BloodDonationApp.Models.RequestStatus.Open);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Donora Hospital</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script>
+        (function () {
+            const theme = localStorage.getItem("theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+</head>
+<body data-user-id="@hospitalIdStr" data-user-role="Hospital">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div id="sidebar-wrapper">
+            <div class="sidebar-heading text-center py-4">
+                <h3 class="mb-0 text-uppercase d-flex align-items-center justify-content-center gap-2" style="letter-spacing: 1px;">
+                    <i class="bi bi-hospital text-danger"></i> Donora
+                </h3>
+                <small class="text-muted text-uppercase">Hospital Portal</small>
+            </div>
+            <div class="list-group list-group-flush sidebar-nav">
+                <a asp-controller="Hospital" asp-action="Dashboard" class="list-group-item list-group-item-action text-white">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a asp-controller="Hospital" asp-action="Requests" class="list-group-item list-group-item-action text-white d-flex justify-content-between align-items-center">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-list-check"></i> My Blood Requests
+                    </span>
+                    @if (openRequestsCount > 0)
+                    {
+                        <span class="badge bg-danger rounded-pill">@openRequestsCount</span>
+                    }
+                </a>
+                <a asp-controller="Hospital" asp-action="Create" class="list-group-item list-group-item-action text-white">
+                    <i class="bi bi-plus-circle-fill text-danger"></i> Create Request
+                </a>
+                <a asp-controller="Inventory" asp-action="Index" class="list-group-item list-group-item-action text-white">
+                    <i class="bi bi-boxes"></i> Blood Inventory
+                </a>
+                <a asp-controller="Account" asp-action="Logout" class="list-group-item list-group-item-action text-white mt-auto bg-dark-danger">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </div>
+        <!-- Page Content -->
+        <div id="page-content-wrapper" class="w-100">
+            <nav class="navbar navbar-expand-lg border-bottom py-3">
+                <div class="container-fluid px-4">
+                    <button class="btn btn-secondary btn-sm me-3" id="sidebarToggle" type="button" aria-label="Toggle Sidebar">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <span class="navbar-text">
+                        Welcome, <strong>@userName</strong> (Hospital)
+                    </span>
+                    <div class="ms-auto d-flex align-items-center">
+                        <button class="theme-toggle-btn me-3" type="button" aria-label="Toggle dark mode">
+                            <i class="bi bi-moon-fill"></i>
+                        </button>
+                        <a id="hospital-logout-btn" asp-controller="Account" asp-action="Logout" class="btn btn-outline-light btn-sm text-uppercase">Logout</a>
+                    </div>
+                </div>
+            </nav>
+            @await Html.PartialAsync("_EmergencyAlert")
+            <main id="main-content" tabindex="-1" class="container-fluid p-4">
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                        @TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                        @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

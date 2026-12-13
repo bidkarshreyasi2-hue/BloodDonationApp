@@ -1,0 +1,122 @@
+@model BloodDonationApp.Models.BloodBank
+@{
+    ViewData["Title"] = "Register Blood Bank - Donora";
+}
+
+<div class="row justify-content-center py-4 animate-fade-in">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm p-4 p-md-5">
+            <h1 class="h2 mb-2 text-center font-serif text-danger">Register Blood Bank / Storage Center</h1>
+            <p class="text-muted text-center mb-4">Connect your blood bank to manage real-time inventory and confirm donations.</p>
+            
+            <form asp-action="BloodBankRegister" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="Name" class="form-label fw-semibold text-dark">Blood bank / Facility name</label>
+                        <input asp-for="Name" id="Name" class="form-control" placeholder="e.g. Metro Blood Center" autocomplete="name" aria-describedby="Name-error" required />
+                        <span id="Name-error" asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="Email" class="form-label fw-semibold text-dark">Official email</label>
+                        <input asp-for="Email" id="Email" class="form-control" type="email" placeholder="e.g. contact@metroblood.org" autocomplete="email" aria-describedby="Email-error" required />
+                        <span id="Email-error" asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="Phone" class="form-label fw-semibold text-dark">Contact phone</label>
+                        <input asp-for="Phone" id="Phone" class="form-control" placeholder="e.g. 9876543210" autocomplete="tel" aria-describedby="Phone-error" required />
+                        <span id="Phone-error" asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="LicenseNumber" class="form-label fw-semibold text-dark">Blood bank license number</label>
+                        <input asp-for="LicenseNumber" id="LicenseNumber" class="form-control" placeholder="e.g. BB-LIC-5544" aria-describedby="LicenseNumber-error" />
+                        <span id="LicenseNumber-error" asp-validation-for="LicenseNumber" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="txtPassword" class="form-label fw-semibold text-dark">Password</label>
+                        <div class="input-group">
+                            <input asp-for="Password" type="password" id="txtPassword" class="form-control" placeholder="••••••••" autocomplete="new-password" aria-describedby="Password-error" required />
+                            <button class="btn btn-outline-dark" type="button" id="btnTogglePassword" aria-label="Toggle password visibility" style="border-left: none;">
+                                <i class="bi bi-eye-slash" id="eyeIcon" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <span id="Password-error" asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="txtConfirmPassword" class="form-label fw-semibold text-dark">Confirm password</label>
+                        <div class="input-group">
+                            <input name="confirmPassword" type="password" id="txtConfirmPassword" class="form-control" placeholder="••••••••" autocomplete="new-password" required />
+                            <button class="btn btn-outline-dark" type="button" id="btnToggleConfirmPassword" aria-label="Toggle confirm password visibility" style="border-left: none;">
+                                <i class="bi bi-eye-slash" id="confirmEyeIcon" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12 form-group mb-3">
+                        <label for="Address" class="form-label fw-semibold text-dark">Facility address</label>
+                        <input asp-for="Address" id="Address" class="form-control" placeholder="e.g. 204 Red Cross Road" autocomplete="street-address" aria-describedby="Address-error" required />
+                        <span id="Address-error" asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label for="City" class="form-label fw-semibold text-dark">City</label>
+                        <input asp-for="City" id="City" class="form-control" placeholder="e.g. Pune" autocomplete="address-level2" aria-describedby="City-error" required />
+                        <span id="City-error" asp-validation-for="City" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="col-md-6 form-group mb-4">
+                        <label for="State" class="form-label fw-semibold text-dark">State / Province</label>
+                        <input asp-for="State" id="State" class="form-control" placeholder="e.g. Maharashtra" autocomplete="address-level1" aria-describedby="State-error" required />
+                        <span id="State-error" asp-validation-for="State" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <button type="submit" class="btn btn-primary w-100 py-3 text-uppercase">Register Blood Bank</button>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-muted small mb-0">Already registered? <a asp-action="BloodBankLogin" class="text-danger fw-bold text-decoration-none">Sign In Here</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function setupToggle(btnId, txtId, iconId) {
+            document.getElementById(btnId)?.addEventListener('click', function () {
+                var pwd = document.getElementById(txtId);
+                var icon = document.getElementById(iconId);
+                if (pwd.type === 'password') {
+                    pwd.type = 'text';
+                    icon.classList.remove('bi-eye-slash');
+                    icon.classList.add('bi-eye');
+                } else {
+                    pwd.type = 'password';
+                    icon.classList.remove('bi-eye');
+                    icon.classList.add('bi-eye-slash');
+                }
+            });
+        }
+        setupToggle('btnTogglePassword', 'txtPassword', 'eyeIcon');
+        setupToggle('btnToggleConfirmPassword', 'txtConfirmPassword', 'confirmEyeIcon');
+    </script>
+}

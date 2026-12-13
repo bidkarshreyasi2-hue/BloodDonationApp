@@ -1,0 +1,125 @@
+@model BloodDonationApp.Models.DonationRecord
+@{
+    Layout = "_BloodBankLayout";
+    ViewData["Title"] = "Record Walk-in Donation - Donora Blood Bank";
+    var donors = ViewBag.Donors as List<BloodDonationApp.Models.Donor> ?? new List<BloodDonationApp.Models.Donor>();
+}
+
+<div class="row justify-content-center py-3 animate-fade-in">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                <h2 class="h3 font-serif text-danger mb-0">Record Walk-in Blood Donation</h2>
+                <a asp-action="Donations" class="btn btn-secondary btn-sm">&larr; Back to Donations</a>
+            </div>
+
+            <p class="text-muted small mb-4">
+                Record a direct blood intake at your facility. Checking "Automatically Confirm" will create blood bags in quarantine; stock increases after TTI screening.
+            </p>
+
+            <form asp-action="RecordDonation" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="DonorId" class="form-label text-uppercase small fw-bold text-danger">Select Registered Donor</label>
+                    <select asp-for="DonorId" class="form-select" id="donorSelect" required>
+                        <option value="">-- Choose Donor --</option>
+                        @foreach (var d in donors)
+                        {
+                            <option value="@d.Id" data-bloodtype="@d.BloodType">
+                                @d.Name (@d.BloodType) - @d.City, Ph: @d.Phone
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="DonorId" class="text-danger small"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label class="form-label text-uppercase small fw-bold text-danger">Blood Group</label>
+                        <input type="text" id="displayBloodType" class="form-control" readonly placeholder="Auto-populated from donor" />
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label asp-for="Units" class="form-label text-uppercase small fw-bold text-danger">Units Collected</label>
+                        <input asp-for="Units" class="form-control" type="number" min="1" max="10" required />
+                        <span asp-validation-for="Units" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label asp-for="DonationDate" class="form-label text-uppercase small fw-bold text-danger">Donation Date</label>
+                        <input asp-for="DonationDate" class="form-control" type="date" required />
+                        <span asp-validation-for="DonationDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label asp-for="Hospital" class="form-label text-uppercase small fw-bold text-danger">Facility / Center Name</label>
+                        <input asp-for="Hospital" class="form-control" required />
+                        <span asp-validation-for="Hospital" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <h6 class="text-uppercase small fw-bold text-danger border-bottom pb-1 mt-2">Pre-donation health check</h6>
+                <div class="row">
+                    <div class="col-md-3 form-group mb-3">
+                        <label asp-for="Hemoglobin" class="form-label small fw-bold">Haemoglobin (g/dL)</label>
+                        <input asp-for="Hemoglobin" class="form-control" type="number" step="0.1" min="0" />
+                        <span asp-validation-for="Hemoglobin" class="text-danger small"></span>
+                        <div class="form-text">At least 12.5</div>
+                    </div>
+                    <div class="col-md-3 form-group mb-3">
+                        <label asp-for="WeightKg" class="form-label small fw-bold">Weight (kg)</label>
+                        <input asp-for="WeightKg" class="form-control" type="number" step="0.1" min="0" />
+                        <span asp-validation-for="WeightKg" class="text-danger small"></span>
+                        <div class="form-text">At least 45</div>
+                    </div>
+                    <div class="col-md-3 form-group mb-3">
+                        <label asp-for="SystolicBp" class="form-label small fw-bold">Systolic BP</label>
+                        <input asp-for="SystolicBp" class="form-control" type="number" min="0" />
+                        <span asp-validation-for="SystolicBp" class="text-danger small"></span>
+                        <div class="form-text">100 to 180</div>
+                    </div>
+                    <div class="col-md-3 form-group mb-3">
+                        <label asp-for="DiastolicBp" class="form-label small fw-bold">Diastolic BP</label>
+                        <input asp-for="DiastolicBp" class="form-control" type="number" min="0" />
+                        <span asp-validation-for="DiastolicBp" class="text-danger small"></span>
+                        <div class="form-text">50 to 100</div>
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Notes" class="form-label text-uppercase small fw-bold text-danger">Clinical Notes (Optional)</label>
+                    <textarea asp-for="Notes" class="form-control" rows="2" placeholder="e.g. Normal vitals, screening passed."></textarea>
+                    <span asp-validation-for="Notes" class="text-danger small"></span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input class="form-check-input text-danger" type="checkbox" name="autoConfirm" id="chkAutoConfirm" value="true" checked />
+                    <label class="form-check-label small fw-bold text-uppercase text-danger" for="chkAutoConfirm">
+                        Automatically confirm (bags go to Quarantine until TTI screening)
+                    </label>
+                </div>
+
+                <input type="hidden" asp-for="City" value="Facility Center" />
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary w-100 py-3 text-uppercase">Record Blood Donation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.getElementById('donorSelect')?.addEventListener('change', function () {
+            var selected = this.options[this.selectedIndex];
+            var bt = selected.getAttribute('data-bloodtype') || '';
+            document.getElementById('displayBloodType').value = bt;
+        });
+    </script>
+}
